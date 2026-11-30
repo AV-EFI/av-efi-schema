@@ -8,6 +8,22 @@ onwards records both, plus the state of the report contract.
 See [the versioning guide](src/docs/versioning.md) for what the numbers
 promise.
 
+## 0.6.0
+
+Local identifiers and source keys are now opaque to normalisation.
+`--normalise` no longer rewrites `avefi:LocalResource.id`, including
+local references and a `LocalResource` used in `same_as`, or
+`has_source_key`. Clients need the submitted values to assign newly
+created PIDs to the correct local records, so a non-conforming value is
+now a validation error under both strict and normalised runs. Authority
+identifiers and PIDs are normalised as before.
+
+Schema: 2.0 (unchanged)
+Validator: minor — local identifiers and `has_source_key` are no longer
+normalised; input that relied on repairing either now fails
+Report contract: 1.1 (unchanged — no code, pointer or params key is
+removed)
+
 ## 0.5.0
 
 Submissions whose references form a cycle are now rejected. A record
