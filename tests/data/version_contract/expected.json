@@ -185,6 +185,24 @@
     "outcome": "passed",
     "remaining": 3
   },
+  "normalise_local_identifier": {
+    "codes": [
+      "schema.violation"
+    ],
+    "dependants": 1,
+    "invalid": 2,
+    "outcome": "failed",
+    "remaining": 3
+  },
+  "normalise_source_key": {
+    "codes": [
+      "schema.violation"
+    ],
+    "dependants": 2,
+    "invalid": 1,
+    "outcome": "failed",
+    "remaining": 3
+  },
   "normalise_unsupported_duration": {
     "codes": [
       "record.depends_on_invalid",

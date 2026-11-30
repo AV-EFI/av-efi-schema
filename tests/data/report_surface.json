@@ -195,11 +195,13 @@
       "<none>"
     ],
     "schema.violation": [
+      "/described_by/*/has_source_key/*",
       "/has_alternative_title/*/has_name",
       "/has_duration",
       "/has_event/*",
       "/has_identifier/*",
-      "/has_primary_title/has_name"
+      "/has_primary_title/has_name",
+      "/is_manifestation_of/*"
     ],
     "title.primary_type": [
       "/has_primary_title/type"

@@ -48,7 +48,10 @@ Validation is strict by default. Add `--normalise` to repair values
 that are unambiguous but do not match the schema's pattern before they
 are checked: `PT22M24S` becomes `PT00H22M24S`, `2024-4-5` becomes
 `2024-04-05`, and a known resolver prefix such as
-`https://www.wikidata.org/entity/` is stripped from an identifier.
+`https://www.wikidata.org/entity/` is stripped from an authority
+identifier. Local identifiers (`avefi:LocalResource.id`) and
+`has_source_key` are never rewritten: clients use them to match created
+PIDs to submitted records, so a malformed value is a schema violation.
 `--normalise` validates the repaired view without writing; combine it
 with `--remove-invalid` to write the repaired file. A value that cannot
 be repaired safely — an empty name, a calendar-dependent `P1M`

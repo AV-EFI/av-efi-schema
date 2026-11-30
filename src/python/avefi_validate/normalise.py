@@ -12,6 +12,12 @@ only when the result matches that same pattern. A value that already
 conforms is never changed, which keeps strict reports and normalised
 ones comparable. The input document is never mutated.
 
+Identifiers are generally normalisable, but local identifiers
+(``avefi:LocalResource.id``) and ``has_source_key`` are not. Clients use
+those submitted values to match a newly created PID to its source
+record, so rewriting one would break that mapping. A non-conforming
+value is reported as invalid instead.
+
 The rules are keyed by the pattern itself. The packaged JSON Schema
 inlines the LinkML type patterns into the properties, so the pattern is
 the only reliable handle the generated schema offers. ``tests`` asserts
@@ -455,6 +461,15 @@ def _short_category(value: str) -> str:
     return value.rsplit("/", 1)[-1].rsplit(":", 1)[-1]
 
 
+def _is_local_resource(value: dict) -> bool:
+    """Return whether a raw object names the local-resource category."""
+    category = value.get("category")
+    return (
+        isinstance(category, str)
+        and _short_category(category).lower() == "localresource"
+    )
+
+
 def _properties_at(
     node: Any, root: dict, category: str | None = None
 ) -> dict:
@@ -578,9 +593,15 @@ def _normalise_value(
         )
         if not properties:
             return value
+        local_resource = _is_local_resource(value)
         normalised = {}
         changed = False
         for key, item in value.items():
+            if key == "has_source_key" or (local_resource and key == "id"):
+                # Clients map created PIDs back through these submitted
+                # values, so they must reach the worker unchanged.
+                normalised[key] = item
+                continue
             child_node = properties.get(key)
             if child_node is None:
                 normalised[key] = item

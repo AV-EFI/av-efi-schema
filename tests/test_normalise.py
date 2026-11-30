@@ -7,10 +7,12 @@ import pytest
 
 from avefi_validate import (
     Code,
+    get_schema_validator,
     load_normalised,
     loads_normalised,
     normalise_document,
     normalise_record,
+    pass_checks,
 )
 from avefi_validate.normalise import RULES, UNNORMALISED
 from avefi_validate.schema import load_schema
@@ -310,6 +312,82 @@ class TestTextAndIdentifiers:
         result = normalise_record(record)
         assert result.document["same_as"][0]["id"] == "Q42-extra"
         assert not result.changed
+
+
+class TestLocalIdentifiers:
+    def test_local_identifier_is_not_trimmed(self):
+        record = copy.deepcopy(WORK)
+        record["has_identifier"][0]["id"] = " w1 "
+        result = normalise_record(record)
+        assert result.document["has_identifier"][0]["id"] == " w1 "
+        assert not result.changed
+
+    def test_local_reference_is_not_trimmed(self):
+        record = copy.deepcopy(MANIFESTATION)
+        record["is_manifestation_of"][0]["id"] = " w1 "
+        result = normalise_record(record)
+        assert result.document["is_manifestation_of"][0]["id"] == " w1 "
+        assert not result.changed
+
+    def test_local_resource_in_same_as_is_not_trimmed(self):
+        record = copy.deepcopy(WORK)
+        record["same_as"] = [
+            {"category": "avefi:LocalResource", "id": " w1 "}
+        ]
+        result = normalise_record(record)
+        assert result.document["same_as"][0]["id"] == " w1 "
+        assert not result.changed
+
+    def test_source_key_is_not_trimmed(self):
+        record = copy.deepcopy(WORK)
+        record["described_by"] = [
+            {
+                "has_issuer_id": "https://example.org/issuer",
+                "has_issuer_name": "Provider",
+                "has_source_key": [" k1 "],
+            }
+        ]
+        result = normalise_record(record)
+        assert result.document["described_by"][0]["has_source_key"] == [
+            " k1 "
+        ]
+        assert not result.changed
+
+    def test_local_identifier_whitespace_fails_validation(self):
+        work = copy.deepcopy(WORK)
+        manifestation = copy.deepcopy(MANIFESTATION)
+        work["has_identifier"][0]["id"] = " w1 "
+        manifestation["is_manifestation_of"][0]["id"] = " w1 "
+
+        loaded = loads_normalised(json.dumps([work, manifestation, ITEM]))
+        assert not loaded.normalisations
+
+        result = pass_checks(loaded.records, get_schema_validator())
+        assert not result.passed
+        assert any(
+            diagnostic.code == Code.SCHEMA_VIOLATION
+            for diagnostic in result.diagnostics
+        )
+
+    def test_source_key_whitespace_fails_validation(self):
+        work = copy.deepcopy(WORK)
+        work["described_by"] = [
+            {
+                "has_issuer_id": "https://example.org/issuer",
+                "has_issuer_name": "Provider",
+                "has_source_key": [" k1 "],
+            }
+        ]
+
+        loaded = loads_normalised(json.dumps([work, MANIFESTATION, ITEM]))
+        assert not loaded.normalisations
+
+        result = pass_checks(loaded.records, get_schema_validator())
+        assert not result.passed
+        assert any(
+            diagnostic.code == Code.SCHEMA_VIOLATION
+            for diagnostic in result.diagnostics
+        )
 
 
 class TestDocument:

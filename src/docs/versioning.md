@@ -234,11 +234,14 @@ a one-member cycle.
 `--normalise` repairs values that are unambiguous but do not match
 their schema pattern, and reports each repair as a `value.normalised`
 warning with `params.before`, `params.after` and `params.rule` (for
-example `iso-duration`). Warnings describe the difference between the
-file as stored and the file as checked; they do not decide `passed`.
-Strict runs emit no such warning, so their reports are unchanged. A
-value that cannot be repaired safely is left as it was and fails the
-strict checks as before.
+example `iso-duration`). Local identifiers (`avefi:LocalResource.id`)
+and `has_source_key` are excluded: clients use them to match created
+PIDs to submitted records, so a malformed value is a schema violation.
+Warnings describe the difference between the file as stored and the
+file as checked; they do not decide `passed`. Strict runs emit no such
+warning, so their reports are unchanged. A value that cannot be
+repaired safely is left as it was and fails the strict checks as
+before.
 
 `passed` is true for a file if it was clean before the run or was
 repaired by `--remove-invalid`; an unreadable file, invalid JSON and a

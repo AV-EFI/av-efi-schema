@@ -53,6 +53,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help=(
             "Repair values that fail their schema pattern before checking."
+            " Local identifiers and source keys are never rewritten."
             " The repaired view is validated and reported; the file is"
             " written only with --remove-invalid."
         ),
