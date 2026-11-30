@@ -21,6 +21,7 @@ or contributor must follow; usage lives in `README.md`.
 | Force every generator (CI parity) | `uv run doit --always-execute` |
 | One target | `uv run doit jsonschema` (`python`, `typescript`, `docs`) |
 | Pre-commit checks | `uv run pre-commit run --all-files` |
+| Check commit messages | `python3 utils/check_commit_message.py --range origin/main..HEAD` |
 | Tests | `uv run pytest -q` |
 | Version gate | `uv run doit version_check --base <merge-base>` |
 | Re-record verdict snapshots | `uv run doit version_snapshots` |
@@ -58,6 +59,9 @@ promise: [`src/docs/versioning.md`](src/docs/versioning.md).
 
 - Keep commits focused and follow the existing history: plain
   imperative subjects, no conventional-commit prefixes.
+- Wrap the subject and every message line at 72 characters.
+- Use one blank line after the subject and before trailers; do not
+  leave consecutive blank lines. The commit-msg hook checks this.
 - Significant AI assistance requires one trailer:
 
       Assisted-by: <agent_name>:<model_name>

@@ -516,7 +516,7 @@ def task_version_snapshots():
 
 
 def task_install_hooks():
-    """Install the pre-commit and pre-push hooks (run once per clone)."""
+    """Install the pre-commit, commit-msg and pre-push hooks."""
     def install():
         import subprocess
 
@@ -535,7 +535,7 @@ def task_install_hooks():
                 " unset it before installing hooks"
             )
 
-        for hook_type in ('pre-commit', 'pre-push'):
+        for hook_type in ('pre-commit', 'commit-msg', 'pre-push'):
             subprocess.run(
                 ['uv', 'run', 'pre-commit', 'install',
                  '--hook-type', hook_type],

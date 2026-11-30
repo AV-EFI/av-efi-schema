@@ -1,9 +1,10 @@
 # See https://pre-commit.com for more information.
 #
-# Install both hook types once per clone:
+# Install all hook types once per clone:
 #
 #     uv run doit install_hooks
 #
+# The commit-message hook checks the message before a commit is created.
 # The version gate runs at pre-push, after the generators, because it
 # reads the working tree. CI enforces the same checks again.
 repos:
@@ -25,6 +26,11 @@ repos:
 
   - repo: local
     hooks:
+      - id: commit-message
+        name: commit message
+        entry: python3 utils/check_commit_message.py
+        language: system
+        stages: [commit-msg]
       - id: version-gate
         name: version gate
         entry: sh .githooks/version-gate

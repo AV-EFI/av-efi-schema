@@ -74,6 +74,7 @@ jobs:
             base=$(git rev-parse HEAD~1 2>/dev/null || git rev-parse HEAD)
           fi
           uv run doit version_check --base "$base"
+          python3 utils/check_commit_message.py --range "$base..HEAD"
         shell: bash
 
       - name: Save caches
