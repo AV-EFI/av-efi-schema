@@ -262,6 +262,10 @@
     ],
     "kind": "dataclass"
   },
+  "PLACEHOLDER_ISSUER_ID": {
+    "kind": "constant",
+    "type": "str"
+  },
   "REPORT_CONTRACT_VERSION": {
     "kind": "constant",
     "type": "str"
@@ -307,6 +311,51 @@
       "WARNING"
     ]
   },
+  "check_bytes": {
+    "kind": "function",
+    "params": [
+      [
+        "raw",
+        "POSITIONAL_OR_KEYWORD",
+        false
+      ],
+      [
+        "name",
+        "KEYWORD_ONLY",
+        true
+      ],
+      [
+        "schema_validator",
+        "KEYWORD_ONLY",
+        false
+      ],
+      [
+        "remove_invalid",
+        "KEYWORD_ONLY",
+        true
+      ],
+      [
+        "normalise",
+        "KEYWORD_ONLY",
+        true
+      ],
+      [
+        "preserve_status_removed",
+        "KEYWORD_ONLY",
+        true
+      ],
+      [
+        "placeholder_issuer_id",
+        "KEYWORD_ONLY",
+        true
+      ],
+      [
+        "limits",
+        "KEYWORD_ONLY",
+        true
+      ]
+    ]
+  },
   "check_file": {
     "kind": "function",
     "params": [
@@ -344,6 +393,26 @@
         "limits",
         "KEYWORD_ONLY",
         true
+      ]
+    ]
+  },
+  "check_text": {
+    "kind": "function",
+    "params": [
+      [
+        "text",
+        "POSITIONAL_OR_KEYWORD",
+        false
+      ],
+      [
+        "name",
+        "KEYWORD_ONLY",
+        true
+      ],
+      [
+        "kwargs",
+        "VAR_KEYWORD",
+        false
       ]
     ]
   },
@@ -539,6 +608,20 @@
         false
       ]
     ]
+  },
+  "record_label": {
+    "kind": "function",
+    "params": [
+      [
+        "record",
+        "POSITIONAL_OR_KEYWORD",
+        false
+      ]
+    ]
+  },
+  "report_surface": {
+    "kind": "function",
+    "params": []
   },
   "schema_diagnostics": {
     "kind": "function",

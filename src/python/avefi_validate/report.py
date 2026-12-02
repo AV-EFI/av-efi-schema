@@ -114,9 +114,15 @@ def _jsonable(value: Any) -> Any:
 def record_label(record: Any) -> str:
     """Return the stable label of a record for a diagnostic.
 
-    The identifier is part of the label because a file may hold several
-    records of one category. A record without an identifier -- which is
-    itself reportable -- falls back to its class name.
+    The label has one of two forms: ``Type.identifier`` with the first
+    non-empty ``has_identifier[].id``, or the bare class name when the
+    record carries no identifier (itself reportable as
+    ``record.missing_identifier``). The third form, ``item[index]``, is
+    produced by :mod:`avefi_validate.io` for an item that could not be
+    parsed and never comes from this function.
+
+    Consumers may parse a label to map a finding back to their own
+    source record. They must not parse ``message``.
     """
     name = type(record).__name__
     identifiers = getattr(record, "has_identifier", None) or []
@@ -134,7 +140,11 @@ class Diagnostic:
     ``record`` is the label of the record the finding belongs to, or
     ``None`` for a file-level finding. ``pointer`` is an RFC 6901 JSON
     pointer into that record, or ``None`` when no single field is at
-    fault.
+    fault. ``params`` holds the facts the contract fixes per code;
+    consumers branch on the keys, never on ``message``. In particular
+    ``schema.violation`` carries only ``keyword`` and ``expected``; the
+    missing property or offending value is resolved through
+    ``pointer`` against the record.
     """
 
     code: Code
@@ -161,7 +171,15 @@ class Diagnostic:
 
 @dataclass(frozen=True)
 class Removal:
-    """A record that left the working set, and why."""
+    """A record that left the working set, and why.
+
+    ``reason`` is ``record.invalid`` for a record that failed its own
+    checks or ``record.depends_on_invalid`` for one removed only
+    because a record it refers to failed; ``because`` names the record
+    that caused a cascade. A cascade removal can appear only here, with
+    no diagnostic of its own, so per-record status needs both
+    ``diagnostics`` and ``removed``.
+    """
 
     record: str
     reason: Code
@@ -183,9 +201,11 @@ class FileReport:
     ``initial`` counts the items in the file as read, including items
     that could not be parsed. ``remaining`` is how many records the file
     holds afterwards: equal to ``initial`` unless the file was
-    rewritten. ``invalid`` and ``dependants`` separate records that
-    failed their own checks from records removed only because something
-    they refer to failed.
+    rewritten, so it is not the number of valid records. ``invalid``
+    counts records that failed their own checks; ``dependants`` counts
+    records removed only because something they refer to failed. Both
+    are counts, not per-record status: a record removed by the cascade
+    can appear only in ``removed``.
     """
 
     path: Path
@@ -256,4 +276,5 @@ __all__ = [
     "Removal",
     "Report",
     "Severity",
+    "record_label",
 ]

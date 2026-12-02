@@ -35,6 +35,11 @@ CASES_DIR = ROOT / "tests" / "data" / "version_contract" / "cases"
 VERDICT_SNAPSHOT = ROOT / "tests" / "data" / "version_contract" / "expected.json"
 API_SNAPSHOT = ROOT / "tests" / "data" / "api_surface.json"
 REPORT_SURFACE = ROOT / "tests" / "data" / "report_surface.json"
+#: The same document, shipped as package data so a consumer can read the
+#: contract of the release it installed.
+PACKAGED_SURFACE = (
+    ROOT / "src" / "python" / "avefi_validate" / "report_surface.json"
+)
 
 
 # --- verdict corpus -----------------------------------------------------
@@ -538,6 +543,7 @@ def _worse(left: str, right: str) -> str:
 __all__ = [
     "API_SNAPSHOT",
     "CASES_DIR",
+    "PACKAGED_SURFACE",
     "REPORT_SURFACE",
     "VERDICT_SNAPSHOT",
     "api_snapshot",

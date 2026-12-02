@@ -3,7 +3,7 @@
 import copy
 import json
 
-from avefi_validate import io
+from avefi_validate import PLACEHOLDER_ISSUER_ID, io
 
 WORK = {
     "category": "avefi:WorkVariant",
@@ -26,9 +26,6 @@ ITEM = {
     "is_item_of": {"category": "avefi:LocalResource", "id": "m1"},
     "has_identifier": [{"category": "avefi:LocalResource", "id": "i1"}],
 }
-
-#: The placeholder an issuer id carries while a mapping is tried out.
-PLACEHOLDER_ISSUER_ID = "https://w3id.org/avefi/issuer/unspecified"
 
 
 def records(*dicts):

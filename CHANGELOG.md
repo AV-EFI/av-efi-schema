@@ -8,6 +8,28 @@ onwards records both, plus the state of the report contract.
 See [the versioning guide](src/docs/versioning.md) for what the numbers
 promise.
 
+## 0.7.0
+
+`avefi_validate` can now check a document held in memory. `check_bytes`
+and `check_text` produce the same `FileReport` as `check_file`, with
+`path` taken from `name`, so a service that receives a request body no
+longer has to write a temporary file. An in-memory check never writes.
+
+The report surface ships as package data and is returned by
+`report_surface()`, letting a consumer generate its own code and
+`params` allowlists from the release it installed. The record label
+helper `record_label` and the placeholder issuer
+`PLACEHOLDER_ISSUER_ID` are exported. `record` labels, counts, cascade
+removals and the deliberately minimal `schema.violation` params are now
+documented in the report contract.
+
+Schema: 2.0 (unchanged)
+Validator: minor — new public helpers; no validation rule, code,
+pointer or `params` key changed, and the placeholder issuer stays off
+unless the caller names it
+Report contract: 1.1 (unchanged — no code, pointer or params key is
+removed)
+
 ## 0.6.0
 
 Local identifiers and source keys are now opaque to normalisation.

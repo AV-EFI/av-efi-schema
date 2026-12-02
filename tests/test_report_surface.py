@@ -45,6 +45,23 @@ def test_the_surface_matches_the_snapshot():
     assert actual == load_snapshot()
 
 
+def test_the_packaged_surface_matches_the_snapshot():
+    """A consumer reads the installed copy, not the test data."""
+    from avefi_validate import report_surface as packaged
+
+    assert packaged() == load_snapshot()
+
+
+def test_the_packaged_surface_is_installed_as_data():
+    from importlib import resources
+
+    assert (
+        resources.files("avefi_validate")
+        .joinpath("report_surface.json")
+        .is_file()
+    )
+
+
 def test_every_code_is_described():
     from avefi_validate.report import Code
 

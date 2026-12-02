@@ -142,6 +142,12 @@ class TestPlaceholderIssuer:
 
     """
 
+    def test_the_placeholder_issuer_id_is_stable(self):
+        assert (
+            PLACEHOLDER_ISSUER_ID
+            == "https://w3id.org/avefi/issuer/unspecified"
+        )
+
     def test_a_named_issuer_passes(self, validator):
         named = with_issuer("https://w3id.org/isil/DE-MUS-000000")
         assert pass_checks(

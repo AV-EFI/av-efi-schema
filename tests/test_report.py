@@ -12,6 +12,7 @@ from avefi_validate import (
     Report,
     Severity,
     pass_checks,
+    record_label,
     value_diagnostics,
 )
 from avefi_validate.cli import main
@@ -332,3 +333,38 @@ class TestJsonOutput:
             "dependants": 2,
         }
         assert file["diagnostics"][0]["code"] == "field.too_long"
+
+
+class TestRecordLabel:
+    """The label a diagnostic uses to name a record.
+
+    The rule is part of the contract because a consumer maps the label
+    back to its own source row. The three forms are ``Type.identifier``,
+    ``Type`` for a record without an identifier, and ``item[index]``
+    for an item that could not be parsed (produced by ``io``, not by
+    ``record_label``).
+
+    """
+
+    def test_uses_the_class_name_and_first_identifier(self):
+        record = records(WORK)[0]
+        assert record_label(record) == "WorkVariant.w1"
+
+    def test_uses_the_first_non_empty_identifier(self):
+        work = copy.deepcopy(WORK)
+        work["has_identifier"] = [
+            {"category": "avefi:LocalResource", "id": ""},
+            {"category": "avefi:LocalResource", "id": "w2"},
+        ]
+        assert record_label(records(work)[0]) == "WorkVariant.w2"
+
+    def test_falls_back_to_the_class_name_without_an_identifier(self):
+        work = copy.deepcopy(WORK)
+        del work["has_identifier"]
+        assert record_label(records(work)[0]) == "WorkVariant"
+
+    def test_ignores_identifiers_that_are_not_set(self):
+        class WorkVariant:
+            has_identifier = [object()]
+
+        assert record_label(WorkVariant()) == "WorkVariant"

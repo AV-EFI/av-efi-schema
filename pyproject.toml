@@ -1,6 +1,6 @@
 [project]
 name = "avefi_schema"
-version = "0.6.0"
+version = "0.7.0"
 description = "Schema for persistent film identifiers developed in the AVefi project"
 authors = [
     {name = "AVefi Working Group", email = "contact@av-efi.net"},
@@ -21,7 +21,7 @@ dataclasses = [
     "linkml-runtime>=1.10.0",
 ]
 fast = [
-    "jsonschema-rs>=0.61,<0.62",
+    "jsonschema-rs>=0.64",
 ]
 
 [build-system]
@@ -36,6 +36,9 @@ packages = [
 
 [tool.hatch.build.targets.sdist]
 include = [
+    "/.pre-commit-config.yaml",
+    "/AGENTS.md",
+    "/CHANGELOG.md",
     "/dodo.py",
     "/examples",
     "/LICENSE",
@@ -45,6 +48,7 @@ include = [
     "/tests",
     "/utils",
     "/uv.lock",
+    "/versioning",
     "/zensical.toml",
 ]
 
@@ -61,7 +65,7 @@ dev = [
     "zensical>=0.0.34",
     "pytest>=8.0",
     "pre-commit>=4.0",
-    "jsonschema-rs>=0.61,<0.62",
+    "jsonschema-rs>=0.64",
 ]
 docs = [
     "doit>=0.36.0",

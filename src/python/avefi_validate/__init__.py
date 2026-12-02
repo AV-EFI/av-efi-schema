@@ -21,6 +21,8 @@ The rules are split by concern:
     The file-level operation that drops invalid records in place.
 ``report``
     The stable, structured description of what a run found.
+``surface``
+    The recorded shape of the report document, as package data.
 ``limits``
     The field length limits enforced by ``documents``.
 ``normalise``
@@ -30,6 +32,7 @@ The rules are split by concern:
 """
 
 from .documents import (
+    PLACEHOLDER_ISSUER_ID,
     exceeds_field_limit,
     has_invalid_date,
     has_invalid_value,
@@ -54,7 +57,7 @@ from .records import (
     EQUIVALENCE_RELATIONS,
     HashableId,
 )
-from .removal import FileCheck, check_file
+from .removal import FileCheck, check_bytes, check_file, check_text
 from .report import (
     Code,
     Diagnostic,
@@ -63,8 +66,10 @@ from .report import (
     Removal,
     Report,
     Severity,
+    record_label,
 )
 from .schema import get_schema_validator, load_schema, schema_fingerprint
+from .surface import report_surface
 
 __all__ = [
     "CheckResult",
@@ -80,11 +85,14 @@ __all__ = [
     "LoadResult",
     "Normalisation",
     "NormalisationResult",
+    "PLACEHOLDER_ISSUER_ID",
     "REPORT_CONTRACT_VERSION",
     "Removal",
     "Report",
     "Severity",
+    "check_bytes",
     "check_file",
+    "check_text",
     "dump",
     "dumps",
     "exceeds_field_limit",
@@ -98,6 +106,8 @@ __all__ = [
     "normalise_record",
     "pass_checks",
     "placeholder_issuer_records",
+    "record_label",
+    "report_surface",
     "schema_diagnostics",
     "schema_fingerprint",
     "value_diagnostics",

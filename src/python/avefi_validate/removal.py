@@ -128,6 +128,88 @@ def check_file(
         )
     else:
         loaded = io.load_with_diagnostics(path)
+    return _check_loaded(
+        loaded,
+        path=path,
+        schema_validator=schema_validator,
+        remove_invalid=remove_invalid,
+        preserve_status_removed=preserve_status_removed,
+        placeholder_issuer_id=placeholder_issuer_id,
+        limits=limits,
+        write=True,
+    )
+
+
+def check_bytes(
+    raw: bytes,
+    *,
+    name: str = "<bytes>",
+    schema_validator,
+    remove_invalid=False,
+    normalise=False,
+    preserve_status_removed=False,
+    placeholder_issuer_id: str | None = None,
+    limits=DEFAULT_LIMITS,
+) -> FileCheck:
+    """Check a JSON document held in memory.
+
+    This is the counterpart of :func:`check_file` for a document that
+    arrives as a request body rather than as a path. The report is the
+    same, with ``name`` as the readable value of ``path``; ``sha256``
+    covers the exact bytes that were checked.
+
+    An in-memory check never writes. ``remove_invalid`` still filters
+    the working set returned in :attr:`FileCheck.records`, so a caller
+    that wants to persist the result can dump those records itself;
+    ``rewritten`` stays false because no file was changed.
+
+    Parameters are those of :func:`check_file`.
+    """
+    path = pathlib.Path(name)
+    if normalise:
+        loaded = io.loads_bytes_with_diagnostics(
+            raw, transform=normalise_for_loader
+        )
+    else:
+        loaded = io.loads_bytes_with_diagnostics(raw)
+    return _check_loaded(
+        loaded,
+        path=path,
+        schema_validator=schema_validator,
+        remove_invalid=remove_invalid,
+        preserve_status_removed=preserve_status_removed,
+        placeholder_issuer_id=placeholder_issuer_id,
+        limits=limits,
+        write=False,
+    )
+
+
+def check_text(
+    text: str,
+    *,
+    name: str = "<text>",
+    **kwargs,
+) -> FileCheck:
+    """Check a JSON document given as text.
+
+    Encodes as UTF-8 and delegates to :func:`check_bytes`, so the two
+    report the same facts for the same document.
+    """
+    return check_bytes(text.encode(io.ENCODING), name=name, **kwargs)
+
+
+def _check_loaded(
+    loaded: io.LoadResult,
+    *,
+    path: pathlib.Path,
+    schema_validator,
+    remove_invalid: bool,
+    preserve_status_removed: bool,
+    placeholder_issuer_id: str | None,
+    limits,
+    write: bool,
+) -> FileCheck:
+    """Run the checks on an already loaded document."""
     records = loaded.records
     initial_count = loaded.initial_count
 
@@ -165,7 +247,7 @@ def check_file(
         or result.dependants
     )
     rewritten = False
-    if remove_invalid and not unnamed and changed:
+    if remove_invalid and not unnamed and changed and write:
         io.dump(records, path)
         rewritten = True
         log.info("Rewrote %s", path)

@@ -78,6 +78,16 @@ def as_document(record):
     return _jsonable(record.model_dump())
 
 
+#: Issuer id that means "the data provider is unspecified".
+#:
+#: A submission naming it must not have identifiers registered. The
+#: rule is a convention rather than a schema rule, so ``pass_checks``
+#: applies it only when the caller passes this id. ``efi-conv check``
+#: does so by default; :func:`avefi_validate.check_file` and the
+#: in-memory entry points do not.
+PLACEHOLDER_ISSUER_ID = "https://w3id.org/avefi/issuer/unspecified"
+
+
 def placeholder_issuer_records(
     efi_records: list[efi.MovingImageRecord],
     placeholder_issuer_id: str,

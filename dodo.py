@@ -500,14 +500,19 @@ def task_version_snapshots():
             version_snapshots.VERDICT_SNAPSHOT, outcomes)
         version_snapshots.write_json(
             version_snapshots.API_SNAPSHOT, version_snapshots.api_snapshot())
+        surface = version_snapshots.report_surface()
         version_snapshots.write_json(
-            version_snapshots.REPORT_SURFACE,
-            version_snapshots.report_surface())
+            version_snapshots.REPORT_SURFACE, surface)
+        # The same document ships with the package, so a consumer can
+        # read the contract of the release it installed.
+        version_snapshots.write_json(
+            version_snapshots.PACKAGED_SURFACE, surface)
         print(
             f"recorded {len(outcomes)} verdicts in"
             f" {version_snapshots.VERDICT_SNAPSHOT},"
-            f" the public surface in {version_snapshots.API_SNAPSHOT}"
-            f" and the report surface in {version_snapshots.REPORT_SURFACE}")
+            f" the public surface in {version_snapshots.API_SNAPSHOT},"
+            f" and the report surface in {version_snapshots.REPORT_SURFACE}"
+            f" and {version_snapshots.PACKAGED_SURFACE}")
 
     return {
         'actions': [generate],

@@ -84,7 +84,7 @@ pushes, and falls back to `HEAD~1`.
 ## Snapshots
 
 The structural diff cannot see what the validator decides, and a new
-rule may not change the schema at all. Two snapshots close that hole.
+rule may not change the schema at all. Three snapshots close that hole.
 
 ### Verdict corpus
 
@@ -139,6 +139,18 @@ for that condition.
 `avefi_validate.__all__`: functions and parameters (name, kind, whether
 a default exists), dataclass fields, enum members. A new helper that no
 corpus case exercises still changes this snapshot.
+
+### Report surface
+
+`tests/data/report_surface.json` records the blocks, codes, severities,
+and the pointer and `params` shapes observed for each code. It is the
+gate's copy. The same document ships as
+`avefi_validate/report_surface.json` and is returned by
+`avefi_validate.report_surface()`, so a consumer reads the contract of
+the release it installed instead of copying names by hand. A test
+requires the two copies to be identical; a new code or `params` key
+therefore fails the gate until the snapshot is regenerated with the
+version bump the change requires.
 
 ### Engine parity
 

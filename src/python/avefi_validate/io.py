@@ -74,6 +74,18 @@ def load_with_diagnostics(
                 )
             ]
         )
+    return loads_bytes_with_diagnostics(raw, transform=transform)
+
+
+def loads_bytes_with_diagnostics(raw: bytes, *, transform=None) -> LoadResult:
+    """Load AVefi records from bytes, keeping every usable item.
+
+    This is the in-memory counterpart of :func:`load_with_diagnostics`.
+    It hashes the bytes, decodes them, and then behaves exactly like
+    :func:`loads_with_diagnostics`. A document that is not UTF-8 yields
+    one ``file.unreadable`` diagnostic; the digest is still recorded so
+    a consumer can identify the same bytes later.
+    """
     digest = hashlib.sha256(raw).hexdigest()
     try:
         text = raw.decode(ENCODING)

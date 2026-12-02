@@ -177,12 +177,26 @@ The machine-readable part is the `code`, `severity`, `record`,
   meaning within its major version.
 - `pointer` is an RFC 6901 JSON pointer into the record named by
   `record`, or `null` when no single field is at fault.
+- `record` is one of three forms:
+  - `Type.identifier` — the class name and the first non-empty
+    `has_identifier[].id`;
+  - `Type` — the class name when the record carries no identifier (itself
+    reportable as `record.missing_identifier`);
+  - `item[index]` — the position in the input for a record that could not
+    be parsed (`record.unparseable`).
+
+  Consumers may parse this form. They must not parse `message`.
 - The keys of `params` are fixed per code. Values may vary with the
   data.
 - A schema violation also carries `params.keyword`, the JSON Schema
   keyword that failed, and `params.expected`, the schema value the
   instance was checked against. Both are identical whichever schema
-  engine is installed.
+  engine is installed. They are deliberately minimal: a consumer that
+  wants to show the missing property or the offending value resolves
+  `pointer` against the record itself. Do not add presentation keys to
+  `params`; branch on the contract keys only.
+- `record.unparseable` carries `params.index` and `params.errors`, a
+  list of `{loc, type, msg}`. It has no `pointer`.
 - `message` is a sentence for a person and may change in any release.
   Do not parse it.
 - The order of `diagnostics` is descriptive. Schema violations are
@@ -200,6 +214,29 @@ Messages, values and diagnostic order are outside the contract.
 `report.version` names the contract, so a consumer needs no mapping
 from package versions, and every release records the same number on
 its `Report contract:` line in the changelog.
+
+The shape of the document is also installed as package data, so a
+consumer can generate its own code and `params` allowlists from the
+release it depends on:
+
+```python
+from avefi_validate import report_surface
+
+surface = report_surface()
+# {"codes": {...}, "params": {...}, "pointers": {...}, "blocks": {...},
+#  "keys": {...}, "severities": [...]}
+```
+
+`tests/data/report_surface.json` holds the same document for the
+version gate. Messages and values are not part of it; only keys, codes
+and observed pointer and `params` shapes are.
+
+`check_file(path, ...)` checks a file. `check_bytes(raw, name=...)` and
+`check_text(text, name=...)` check a document already in memory and
+produce the same `FileReport`; `path` is taken from `name`, and
+`sha256` covers the exact bytes that were checked. An in-memory check
+never writes, so `remove_invalid` filters the returned records but
+leaves `rewritten` false.
 
 The report does not depend on which schema engine ran. The Rust
 `jsonschema-rs` engine is used when it is installed and the
@@ -231,6 +268,25 @@ links are ordered: `same_as` and `is_copy_of` are symmetric, so mutual
 links are accepted, while any relation that points at its own record is
 a one-member cycle.
 
+### Reading a report
+
+Derive per-record status from `diagnostics` **and** `removed`, not from
+`counts`. A record removed by the cascade can appear only in `removed`,
+with reason `record.depends_on_invalid`, and carry no diagnostic of its
+own.
+
+`counts.remaining` equals `counts.initial` unless the file was rewritten;
+it is not the number of valid records. `counts.invalid` counts records
+that failed their own checks; `counts.dependants` counts records removed
+only because something they refer to failed. Both are counts of records,
+but neither replaces the per-record lists.
+
+`record.depends_on_invalid` is both a diagnostic code and a removal
+reason. `record.invalid` appears only as a removal reason; the actual
+cause is the diagnostic next to it. `record.dangling` means nothing in
+the input referred to the record at all, while
+`record.depends_on_invalid` means referrers existed but were rejected.
+
 `--normalise` repairs values that are unambiguous but do not match
 their schema pattern, and reports each repair as a `value.normalised`
 warning with `params.before`, `params.after` and `params.rule` (for
@@ -247,6 +303,12 @@ before.
 repaired by `--remove-invalid`; an unreadable file, invalid JSON and a
 placeholder issuer are never repaired. The process exit code is `0`
 when every file passed and `1` otherwise.
+
+The placeholder issuer is a submission convention rather than a schema
+rule, so `pass_checks` and the `check_*` entry points apply it only
+when the caller passes `avefi_validate.PLACEHOLDER_ISSUER_ID` as
+`placeholder_issuer_id`. `efi-conv check` does so by default; a
+consumer that wants the same parity must pass it explicitly.
 
 ## While the package is at 0.x
 
